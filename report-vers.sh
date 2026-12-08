@@ -60,30 +60,53 @@ done
 
 echo "Processing benchmarks and generating chart..."
 
-# Extract data and generate chart
-for BENCH in readCrc readKey readRev readSeq readXxh64 write; do
-  > "vers-${BENCH}.dat"
+AGRONA_BENCHES=(readKey write readXxh64 readSeq readRev readCrc)
+RANGE_BENCHES=(all allBackward atLeast atLeastBackward atMost atMostBackward
+  closed closedBackward closedOpen closedOpenBackward greaterThan
+  greaterThanBackward lessThan lessThanBackward open openBackward openClosed
+  openClosedBackward)
+
+version_file() {
+  if [[ "$1" == branch-* ]]; then
+    echo "out-$1.json"
+  else
+    echo "out-version-$1.json"
+  fi
+}
+
+version_label() {
+  if [[ "$1" == branch-* ]]; then
+    echo "$(echo "$1" | sed 's/branch-\([^#]*\)#.*/\1/' | cut -c1-6)#$(echo "$1" | sed 's/.*#\(.*\)/\1/')"
+  else
+    echo "$1"
+  fi
+}
+
+# Usage: score FILE CLASS BENCH INTKEY
+score() {
+  jq -r ".[] | select(.benchmark == \"org.lmdbjava.bench.$2.$3\") |
+    select(.params.intKey == \"$4\") | select(.params.sequential == \"true\") |
+    .primaryMetric.score" "$1" 2>/dev/null || echo ""
+}
+
+# Usage: write_dat CLASS BENCH INTKEY
+write_dat() {
+  > "vers-$2.dat"
   for VERSION in "${VERSIONS[@]}"; do
-    if [[ "$VERSION" == branch-* ]]; then
-      FILE="out-${VERSION}.json"
-    else
-      FILE="out-version-${VERSION}.json"
-    fi
+    FILE=$(version_file "$VERSION")
     [ -f "$FILE" ] || continue
-    SCORE=$(jq -r ".[] | select(.benchmark | contains(\"LmdbJavaAgrona.${BENCH}\")) |
-      select(.params.intKey == \"true\") | select(.params.sequential == \"true\") |
-      .primaryMetric.score" "$FILE" 2>/dev/null || echo "")
-    if [ -n "$SCORE" ]; then
-      if [[ "$VERSION" == branch-* ]]; then
-        BRANCH_PART=$(echo "$VERSION" | sed 's/branch-\([^#]*\)#.*/\1/' | cut -c1-6)
-        GIT_PART=$(echo "$VERSION" | sed 's/.*#\(.*\)/\1/')
-        VERSION_LABEL="${BRANCH_PART}#${GIT_PART}"
-      else
-        VERSION_LABEL="$VERSION"
-      fi
-      echo "\"${VERSION_LABEL}\" ${SCORE}" >> "vers-${BENCH}.dat"
-    fi
+    SCORE=$(score "$FILE" "$1" "$2" "$3")
+    [ -n "$SCORE" ] && echo "\"$(version_label "$VERSION")\" ${SCORE}" >> "vers-$2.dat"
   done
+}
+
+echo "Processing benchmarks and generating charts..."
+
+for BENCH in "${AGRONA_BENCHES[@]}"; do
+  write_dat LmdbJavaAgrona "$BENCH" true
+done
+for BENCH in "${RANGE_BENCHES[@]}"; do
+  write_dat LmdbJavaCursorIterable "$BENCH" false
 done
 
 cat > vers-multiplot.gnuplot <<'GNUPLOT'
@@ -112,7 +135,28 @@ unset multiplot
 GNUPLOT
 
 gnuplot vers-multiplot.gnuplot
-rm -f vers-multiplot.gnuplot vers-*.dat
+
+{
+  cat <<'GNUPLOT'
+set terminal svg size 1000,1400 noenhanced
+set output 'range-comparison.svg'
+set style fill solid 0.25 border
+set boxwidth 0.5
+set grid y
+set multiplot layout 6,3 title "LmdbJava CursorIterable Key Ranges\nMilliseconds per Operation (Smaller is Better)"
+set ylabel "ms / operation"
+set xlabel ""
+set xtics nomirror rotate by -270
+GNUPLOT
+  for BENCH in "${RANGE_BENCHES[@]}"; do
+    echo "set title \"${BENCH}\""
+    echo "plot 'vers-${BENCH}.dat' using 2:xtic(1) with boxes lc rgb \"#377eb8\" notitle"
+  done
+  echo "unset multiplot"
+} > range-multiplot.gnuplot
+
+gnuplot range-multiplot.gnuplot
+rm -f vers-multiplot.gnuplot range-multiplot.gnuplot vers-*.dat
 
 echo "Generating HTML report..."
 
@@ -137,35 +181,19 @@ cat >> index.html <<'EOHTML'
 
 EOHTML
 
-# Generate performance tables
-declare -A BENCH_NAMES
-BENCH_NAMES[readKey]="Read by Key"
-BENCH_NAMES[write]="Write Entry"
-BENCH_NAMES[readXxh64]="Calculate xxHash64"
-BENCH_NAMES[readSeq]="Iterate Sequentially"
-BENCH_NAMES[readRev]="Iterate Reverse"
-BENCH_NAMES[readCrc]="Calculate CRC32"
-
-for BENCH in readKey write readXxh64 readSeq readRev readCrc; do
-  echo "  <h3>${BENCH_NAMES[$BENCH]}</h3>" >> index.html
+# Usage: emit_table TITLE CLASS BENCH INTKEY
+emit_table() {
+  echo "  <h3>$1</h3>" >> index.html
   echo "  <table>" >> index.html
   echo "    <thead><tr><th>Rank</th><th>Version</th><th>ms/op</th><th>vs Fastest</th></tr></thead>" >> index.html
   echo "    <tbody>" >> index.html
 
-  declare -a SCORES
+  local SCORES=()
   for VERSION in "${VERSIONS[@]}"; do
-    if [[ "$VERSION" == branch-* ]]; then
-      FILE="out-${VERSION}.json"
-    else
-      FILE="out-version-${VERSION}.json"
-    fi
+    FILE=$(version_file "$VERSION")
     [ -f "$FILE" ] || continue
-    SCORE=$(jq -r ".[] | select(.benchmark | contains(\"LmdbJavaAgrona.${BENCH}\")) |
-      select(.params.intKey == \"true\") | select(.params.sequential == \"true\") |
-      .primaryMetric.score" "$FILE" 2>/dev/null || echo "")
-    if [ -n "$SCORE" ]; then
-      SCORES+=("$SCORE:$VERSION")
-    fi
+    SCORE=$(score "$FILE" "$2" "$3" "$4")
+    [ -n "$SCORE" ] && SCORES+=("$SCORE:$VERSION")
   done
 
   IFS=$'\n' SORTED=($(sort -t: -k1 -n <<<"${SCORES[*]}"))
@@ -176,29 +204,15 @@ for BENCH in readKey write readXxh64 readSeq readRev readCrc; do
   for ENTRY in "${SORTED[@]}"; do
     SCORE=$(echo "$ENTRY" | cut -d: -f1)
     VERSION=$(echo "$ENTRY" | cut -d: -f2)
-
-    # Format version display
-    if [[ "$VERSION" == branch-* ]]; then
-      BRANCH_PART=$(echo "$VERSION" | sed 's/branch-\([^#]*\)#.*/\1/' | cut -c1-6)
-      GIT_PART=$(echo "$VERSION" | sed 's/.*#\(.*\)/\1/')
-      VERSION_DISPLAY="${BRANCH_PART}#${GIT_PART}"
-    else
-      VERSION_DISPLAY="$VERSION"
-    fi
+    VERSION_DISPLAY=$(version_label "$VERSION")
 
     if [ "$RANK" -eq 1 ]; then
-      if [[ "$VERSION" == branch-* ]]; then
-        DIFF="<strong>baseline</strong>"
-      else
-        DIFF="baseline"
-      fi
+      DIFF="baseline"
     else
-      PERCENT=$(awk -v score="$SCORE" -v fastest="$FASTEST_SCORE" 'BEGIN {printf "%.1f", ((score - fastest) / fastest * 100)}')
-      if [[ "$VERSION" == branch-* ]]; then
-        DIFF="<strong>+${PERCENT}%</strong>"
-      else
-        DIFF="+${PERCENT}%"
-      fi
+      DIFF="+$(awk -v score="$SCORE" -v fastest="$FASTEST_SCORE" 'BEGIN {printf "%.1f", ((score - fastest) / fastest * 100)}')%"
+    fi
+    if [[ "$VERSION" == branch-* ]]; then
+      DIFF="<strong>${DIFF}</strong>"
     fi
 
     SCORE_FMT=$(printf "%.3f" "$SCORE")
@@ -208,7 +222,36 @@ for BENCH in readKey write readXxh64 readSeq readRev readCrc; do
 
   echo "    </tbody>" >> index.html
   echo "  </table>" >> index.html
-  unset SCORES
+}
+
+declare -A BENCH_NAMES
+BENCH_NAMES[readKey]="Read by Key"
+BENCH_NAMES[write]="Write Entry"
+BENCH_NAMES[readXxh64]="Calculate xxHash64"
+BENCH_NAMES[readSeq]="Iterate Sequentially"
+BENCH_NAMES[readRev]="Iterate Reverse"
+BENCH_NAMES[readCrc]="Calculate CRC32"
+
+for BENCH in "${AGRONA_BENCHES[@]}"; do
+  emit_table "${BENCH_NAMES[$BENCH]}" LmdbJavaAgrona "$BENCH" true
+done
+
+cat >> index.html <<'EOHTML'
+
+  <h2>CursorIterable Key Ranges</h2>
+
+  <figure>
+EOHTML
+
+emit_img "range-comparison.svg" "LmdbJava CursorIterable Key Ranges" >> index.html
+
+cat >> index.html <<'EOHTML'
+  </figure>
+
+EOHTML
+
+for BENCH in "${RANGE_BENCHES[@]}"; do
+  emit_table "KeyRange.${BENCH}" LmdbJavaCursorIterable "$BENCH" false
 done
 
 cat >> index.html <<EOHTML
@@ -251,6 +294,7 @@ cat >> index.html <<'EOHTML'
     <li><strong>Value Size:</strong> 100 bytes</li>
     <li><strong>Access Pattern:</strong> Sequential</li>
     <li><strong>Benchmarks:</strong> All 6 operations (readCrc, readKey, readRev, readSeq, readXxh64, write)</li>
+    <li><strong>Key Ranges:</strong> <code>LmdbJavaCursorIterable</code> iterates all 18 <code>KeyRange</code> types over 16-byte zero-padded string keys, which sort identically under signed and unsigned comparison</li>
   </ul>
 EOHTML
 
@@ -258,7 +302,7 @@ emit_html_footer >> index.html
 
 echo ""
 echo "Report generation complete!"
-echo "Generated: $WORK_DIR/index.html and $WORK_DIR/version-comparison.svg"
+echo "Generated: $WORK_DIR/index.html, $WORK_DIR/version-comparison.svg and $WORK_DIR/range-comparison.svg"
 echo ""
 echo "Open $WORK_DIR/index.html in your browser to view the report."
 

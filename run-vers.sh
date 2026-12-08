@@ -109,7 +109,7 @@ update_pom_version() {
   sed -i "s|<lmdbjava.version>.*</lmdbjava.version>|<lmdbjava.version>${version}</lmdbjava.version>|g" pom.xml
 }
 
-# Function to run benchmark for Run 4 sequential integer config only
+# Function to run the Run 4 sequential integer config and CursorIterable ranges
 run_benchmark() {
   local output_file=$1
   local version_label=$2
@@ -124,8 +124,19 @@ run_benchmark() {
   # Run 4 sequential integer config only (all 6 benchmarks: readCrc, readKey, readRev, readSeq, readXxh32, write)
   java $JVM_OPTS -jar target/benchmarks.jar -rf json $ITER_OPTS $R_OPTS -to 60m -tu ms \
     -p num=${NUM_ENTRIES} -p intKey=true -p sequential=true \
-    -rff "${output_file}" \
+    -rff "${output_file}.agrona" \
     LmdbJavaAgrona || true
+
+  # CursorIterable key ranges (string keys, see LmdbJavaCursorIterable)
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $ITER_OPTS $R_OPTS -to 60m -tu ms \
+    -p num=${NUM_ENTRIES} -p intKey=false -p sequential=true \
+    -rff "${output_file}.ranges" \
+    LmdbJavaCursorIterable || true
+
+  if [ -s "${output_file}.agrona" ] && [ -s "${output_file}.ranges" ]; then
+    jq -s 'add' "${output_file}.agrona" "${output_file}.ranges" > "${output_file}"
+  fi
+  rm -f "${output_file}.agrona" "${output_file}.ranges"
 
   if [ -f "${output_file}" ]; then
     echo "  ✓ Completed: ${version_label}"

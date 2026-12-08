@@ -34,6 +34,7 @@ import org.lmdbjava.Dbi;
 import org.lmdbjava.DbiFlags;
 import org.lmdbjava.Env;
 import org.lmdbjava.EnvFlags;
+import org.lmdbjava.MaskedFlag;
 import org.openjdk.jmh.annotations.Param;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.infra.BenchmarkParams;
@@ -83,6 +84,14 @@ public class CommonLmdbJava<T> extends Common {
     final EnvFlags[] envFlags = new EnvFlags[envFlagSet.size()];
     envFlagSet.toArray(envFlags);
     return envFlags;
+  }
+
+  static final int mask(final MaskedFlag... flags) {
+    int result = 0;
+    for (final MaskedFlag flag : flags) {
+      result |= flag.getMask();
+    }
+    return result;
   }
 
   static final long mapSize(final int num, final int valSize) {

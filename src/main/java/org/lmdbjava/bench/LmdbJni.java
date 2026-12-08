@@ -20,12 +20,13 @@ import static java.lang.System.setProperty;
 import static java.nio.ByteBuffer.allocateDirect;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
 
+import static org.fusesource.lmdbjni.Constants.APPEND;
 import static org.fusesource.lmdbjni.DirectBuffer.DISABLE_BOUNDS_CHECKS_PROP_NAME;
-import static org.lmdbjava.MaskedFlag.mask;
 import static org.lmdbjava.bench.CommonLmdbJava.POSIX_MODE;
 import static org.lmdbjava.bench.CommonLmdbJava.dbiFlags;
 import static org.lmdbjava.bench.CommonLmdbJava.envFlags;
 import static org.lmdbjava.bench.CommonLmdbJava.mapSize;
+import static org.lmdbjava.bench.CommonLmdbJava.mask;
 import static org.openjdk.jmh.annotations.Level.Invocation;
 import static org.openjdk.jmh.annotations.Level.Trial;
 import static org.openjdk.jmh.annotations.Mode.SampleTime;
@@ -193,32 +194,25 @@ public class LmdbJni {
 
     void write() {
       try (Transaction tx = env.createWriteTransaction()) {
-        try (BufferCursor c = db.bufferCursor(tx);) {
-          final int rndByteMax = RND_MB.length - valSize;
-          int rndByteOffset = 0;
-          for (final int key : keys) {
-            if (intKey) {
-              wkb.putInt(0, key);
-            } else {
-              wkb.putStringWithoutLengthUtf8(0, padKey(key));
-            }
-            if (valRandom) {
-              wvb.putBytes(0, RND_MB, rndByteOffset, valSize);
-              rndByteOffset += valSize;
-              if (rndByteOffset >= rndByteMax) {
-                rndByteOffset = 0;
-              }
-            } else {
-              wvb.putInt(0, key);
-            }
-            c.keyWrite(wkb);
-            c.valWrite(wvb);
-            if (sequential) {
-              c.append();
-            } else {
-              c.overwrite();
-            }
+        final int flags = sequential ? APPEND : 0;
+        final int rndByteMax = RND_MB.length - valSize;
+        int rndByteOffset = 0;
+        for (final int key : keys) {
+          if (intKey) {
+            wkb.putInt(0, key);
+          } else {
+            wkb.putStringWithoutLengthUtf8(0, padKey(key));
           }
+          if (valRandom) {
+            wvb.putBytes(0, RND_MB, rndByteOffset, valSize);
+            rndByteOffset += valSize;
+            if (rndByteOffset >= rndByteMax) {
+              rndByteOffset = 0;
+            }
+          } else {
+            wvb.putInt(0, key);
+          }
+          db.put(tx, wkb, wvb, flags);
         }
         tx.commit();
       }

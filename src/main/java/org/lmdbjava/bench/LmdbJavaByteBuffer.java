@@ -38,7 +38,6 @@ import java.nio.ByteBuffer;
 import net.jpountz.xxhash.StreamingXXHash64;
 import net.jpountz.xxhash.XXHashFactory;
 import org.lmdbjava.Cursor;
-import org.lmdbjava.PutFlags;
 import org.lmdbjava.Txn;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -142,31 +141,32 @@ public class LmdbJavaByteBuffer {
 
     void write() {
       try (Txn<ByteBuffer> tx = env.txnWrite();) {
-        try (Cursor<ByteBuffer> c = db.openCursor(tx);) {
-          final PutFlags flags = sequential ? MDB_APPEND : null;
-          final int rndByteMax = RND_MB.length - valSize;
-          int rndByteOffset = 0;
-          for (final int key : keys) {
-            rwKey.clear();
-            rwVal.clear();
-            if (intKey) {
-              rwKey.putInt(key).flip();
-            } else {
-              final byte[] str = padKey(key).getBytes(US_ASCII);
-              rwKey.put(str, 0, str.length).flip();
+        final int rndByteMax = RND_MB.length - valSize;
+        int rndByteOffset = 0;
+        for (final int key : keys) {
+          rwKey.clear();
+          rwVal.clear();
+          if (intKey) {
+            rwKey.putInt(key).flip();
+          } else {
+            final byte[] str = padKey(key).getBytes(US_ASCII);
+            rwKey.put(str, 0, str.length).flip();
+          }
+          if (valRandom) {
+            rwVal.put(RND_MB, rndByteOffset, valSize).flip();
+            rndByteOffset += valSize;
+            if (rndByteOffset >= rndByteMax) {
+              rndByteOffset = 0;
             }
-            if (valRandom) {
-              rwVal.put(RND_MB, rndByteOffset, valSize).flip();
-              rndByteOffset += valSize;
-              if (rndByteOffset >= rndByteMax) {
-                rndByteOffset = 0;
-              }
-            } else {
-              rwVal.putInt(key);
-              rwVal.position(valSize);
-              rwVal.flip();
-            }
-            c.put(rwKey, rwVal, flags);
+          } else {
+            rwVal.putInt(key);
+            rwVal.position(valSize);
+            rwVal.flip();
+          }
+          if (sequential) {
+            db.put(tx, rwKey, rwVal, MDB_APPEND);
+          } else {
+            db.put(tx, rwKey, rwVal);
           }
         }
         tx.commit();

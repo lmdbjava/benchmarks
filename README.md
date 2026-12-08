@@ -35,7 +35,9 @@ turn is adapted from
 
 The benchmark includes:
 
-* Writing data
+* Writing data (via each library's plain put, as LMDB's cursor put with
+  `MDB_APPEND` is slower since LMDB 0.9.19 per
+  [ITS#10406](https://bugs.openldap.org/show_bug.cgi?id=10406))
 * Reading all data via each key
 * Reading all data via a reverse iterator
 * Reading all data via a forward iterator

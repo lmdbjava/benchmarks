@@ -42,7 +42,6 @@ import org.agrona.DirectBuffer;
 import org.agrona.MutableDirectBuffer;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.lmdbjava.Cursor;
-import org.lmdbjava.PutFlags;
 import org.lmdbjava.Txn;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -158,26 +157,27 @@ public class LmdbJavaAgrona {
 
     void write() {
       try (Txn<DirectBuffer> tx = env.txnWrite()) {
-        try (Cursor<DirectBuffer> c = db.openCursor(tx);) {
-          final PutFlags flags = sequential ? MDB_APPEND : null;
-          final int rndByteMax = RND_MB.length - valSize;
-          int rndByteOffset = 0;
-          for (final int key : keys) {
-            if (intKey) {
-              rwKey.putInt(0, key);
-            } else {
-              rwKey.putStringWithoutLengthUtf8(0, padKey(key));
+        final int rndByteMax = RND_MB.length - valSize;
+        int rndByteOffset = 0;
+        for (final int key : keys) {
+          if (intKey) {
+            rwKey.putInt(0, key);
+          } else {
+            rwKey.putStringWithoutLengthUtf8(0, padKey(key));
+          }
+          if (valRandom) {
+            rwVal.putBytes(0, RND_MB, rndByteOffset, valSize);
+            rndByteOffset += valSize;
+            if (rndByteOffset >= rndByteMax) {
+              rndByteOffset = 0;
             }
-            if (valRandom) {
-              rwVal.putBytes(0, RND_MB, rndByteOffset, valSize);
-              rndByteOffset += valSize;
-              if (rndByteOffset >= rndByteMax) {
-                rndByteOffset = 0;
-              }
-            } else {
-              rwVal.putInt(0, key);
-            }
-            c.put(rwKey, rwVal, flags);
+          } else {
+            rwVal.putInt(0, key);
+          }
+          if (sequential) {
+            db.put(tx, rwKey, rwVal, MDB_APPEND);
+          } else {
+            db.put(tx, rwKey, rwVal);
           }
         }
         tx.commit();

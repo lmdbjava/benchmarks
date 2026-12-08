@@ -35,7 +35,6 @@ import static org.lwjgl.util.lmdb.LMDB.MDB_WRITEMAP;
 import static org.lwjgl.util.lmdb.LMDB.mdb_cursor_close;
 import static org.lwjgl.util.lmdb.LMDB.mdb_cursor_get;
 import static org.lwjgl.util.lmdb.LMDB.mdb_cursor_open;
-import static org.lwjgl.util.lmdb.LMDB.mdb_cursor_put;
 import static org.lwjgl.util.lmdb.LMDB.mdb_dbi_open;
 import static org.lwjgl.util.lmdb.LMDB.mdb_env_close;
 import static org.lwjgl.util.lmdb.LMDB.mdb_env_create;
@@ -43,6 +42,7 @@ import static org.lwjgl.util.lmdb.LMDB.mdb_env_open;
 import static org.lwjgl.util.lmdb.LMDB.mdb_env_set_mapsize;
 import static org.lwjgl.util.lmdb.LMDB.mdb_env_set_maxdbs;
 import static org.lwjgl.util.lmdb.LMDB.mdb_env_set_maxreaders;
+import static org.lwjgl.util.lmdb.LMDB.mdb_put;
 import static org.lwjgl.util.lmdb.LMDB.mdb_strerror;
 import static org.lwjgl.util.lmdb.LMDB.mdb_txn_abort;
 import static org.lwjgl.util.lmdb.LMDB.mdb_txn_begin;
@@ -267,9 +267,6 @@ public class LmdbLwjgl {
         E(mdb_txn_begin(env, NULL, 0, pp));
         final long tx = pp.get(0);
 
-        E(mdb_cursor_open(tx, db, pp));
-        final long c = pp.get(0);
-
         final int flags = sequential ? MDB_APPEND : 0;
         final int rndByteMax = RND_MB.length - valSize;
         int rndByteOffset = 0;
@@ -294,11 +291,10 @@ public class LmdbLwjgl {
             rwVal.mv_data(stack.malloc(valSize).putInt(0, key));
           }
 
-          E(mdb_cursor_put(c, rwKey, rwVal, flags));
+          E(mdb_put(tx, db, rwKey, rwVal, flags));
           stack.pop();
         }
 
-        mdb_cursor_close(c);
         mdb_txn_commit(tx);
       }
     }

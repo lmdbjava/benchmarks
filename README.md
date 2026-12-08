@@ -153,7 +153,7 @@ Use the `run-lmdb.sh` script to test LmdbJava (master) performance across differ
 ./run-lmdb.sh benchmark 50
 ```
 
-This tests LmdbJava master against 9 different LMDB library versions (0.9.18-0.9.33) to isolate LMDB native library performance characteristics from LmdbJava wrapper code.
+This tests LmdbJava master against LMDB library versions 0.9.17-0.9.38 to isolate LMDB native library performance characteristics from LmdbJava wrapper code.
 Results are written to `target/benchmark-lmdb/`.
 
 **Resumption:** The script skips completed LMDB versions by checking for existing result files. For a fresh run, remove the output directory:

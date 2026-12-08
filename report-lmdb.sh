@@ -29,7 +29,7 @@ WORK_DIR="target/benchmark"
 if [ -f "target/lmdb-latest-tag.txt" ]; then
   LATEST_TAG=$(cat target/lmdb-latest-tag.txt)
 else
-  LATEST_TAG="LMDB_0.9.33"
+  LATEST_TAG="LMDB_0.9.38"
 fi
 
 # Check prerequisites
@@ -266,6 +266,7 @@ cat >> index.html <<'EOHTML'
     <li><strong>Value Size:</strong> 100 bytes</li>
     <li><strong>Access Pattern:</strong> Sequential</li>
     <li><strong>Benchmarks:</strong> All 6 operations (readCrc, readKey, readRev, readSeq, readXxh64, write)</li>
+    <li><strong>Write Path:</strong> <code>mdb_put</code> with <code>MDB_APPEND</code> (not <code>mdb_cursor_put</code>, see <a href="https://bugs.openldap.org/show_bug.cgi?id=10406">ITS#10406</a>)</li>
   </ul>
 EOHTML
 

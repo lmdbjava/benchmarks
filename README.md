@@ -21,9 +21,6 @@ of open source, embedded, memory-mapped, key-value stores available from Java:
 * [RocksDB](http://rocksdb.org/)
 * [MVStore](http://h2database.com/html/mvstore.html) (pure Java)
 * [MapDB](http://www.mapdb.org/) (pure Java)
-* [Chroncile Map](https://github.com/OpenHFT/Chronicle-Map) (pure Java) (**)
-
-(**) does not support ordered keys, so iteration benchmarks not performed
 
 The benchmark itself is adapted from LMDB's
 [db_bench_mdb.cc](http://lmdb.tech/bench/microbench/db_bench_mdb.cc), which in

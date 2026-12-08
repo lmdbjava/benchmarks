@@ -91,7 +91,6 @@ LWJGL_VERSION=$(get_version "lwjgl.version")
 ROCKSDB_VERSION=$(get_version "rocksdbjni.version")
 MAPDB_VERSION=$(get_version "mapdb.version")
 MVSTORE_VERSION=$(get_version "h2-mvstore.version")
-CHRONICLE_VERSION=$(get_version "chronicle-map.version")
 
 # Get benchmark date and mode
 BENCH_DATE=$(stat -c %y "$DATA_DIR/out-libs-1.json" | cut -d' ' -f1)
@@ -126,7 +125,6 @@ echo "  LWJGL: $LWJGL_VERSION"
 echo "  RocksDB: $ROCKSDB_VERSION"
 echo "  MapDB: $MAPDB_VERSION"
 echo "  MVStore: $MVSTORE_VERSION"
-echo "  Chronicle Map: $CHRONICLE_VERSION"
 echo ""
 
 # Start generating HTML report
@@ -165,7 +163,6 @@ cat >> index.html <<EOHTML
       <tr><td><a href="http://rocksdb.org/">RocksDB</a></td><td>${ROCKSDB_VERSION}</td><td>RocksDB</td></tr>
       <tr><td><a href="http://www.mapdb.org/">MapDB</a></td><td>${MAPDB_VERSION}</td><td>MapDB</td></tr>
       <tr><td><a href="http://h2database.com/html/mvstore.html">MVStore</a></td><td>${MVSTORE_VERSION}</td><td>MVStore</td></tr>
-      <tr><td><a href="https://github.com/OpenHFT/Chronicle-Map">Chronicle Map</a></td><td>${CHRONICLE_VERSION}</td><td>Chronicle</td></tr>
     </tbody>
   </table>
 
@@ -208,8 +205,7 @@ cat >> index.html <<EOHTML
   </ul>
 
   <p>All storage sizes reflect actual bytes consumed on disk (via POSIX stat), not
-  apparent size. Chronicle Map only supports <code>readKey</code> and <code>write</code> benchmarks
-  as it does not provide ordered key iteration.</p>
+  apparent size.</p>
 
 EOHTML
 
@@ -888,7 +884,7 @@ cat 4-size.html >> index.html
 cat >> index.html <<'EOHTML'
 
   <p>We begin by reviewing the storage space required by each implementation's
-  memory-mapped files. We can see that MVStore and Chronicle are
+  memory-mapped files. We can see that MVStore is
   very efficient, requiring less than 20% overhead to store the data. LMDB
   requires around 89% more bytes than the size of a flat array, due to its B+
   tree layout and copy-on-write page allocation approach. These collectively
@@ -1189,9 +1185,7 @@ cat >> index.html <<'EOHTML'
   </figure>
 
   <p>Starting with the most optimistic scenario of sequential keys, we see LMDB
-  out-perform the alternatives for both read and write workloads. Chronicle Map's
-  write performance is good, but it should be remembered that it is not
-  an index suitable for ordered key iteration.</p>
+  out-perform the alternatives for both read and write workloads.</p>
 
   <h3>Random Access</h3>
 
@@ -1345,9 +1339,8 @@ cat >> index.html <<'EOHTML'
 
   <p>This run explores much larger workloads with 4-16KB value sizes. Given the
   performance of the pure Java sorting implementations (particularly for writes),
-  they are not included in Run 6. The unsorted Chronicle Map continues to be
-  included. Only random access patterns are tested as they represent the
-  worst-case scenario.</p>
+  they are not included in Run 6. Only random access patterns are tested as they
+  represent the worst-case scenario.</p>
 
   <h3>Random Access of 4,080 Byte Values</h3>
 
@@ -1382,9 +1375,7 @@ cat >> index.html <<'EOHTML'
   </figure>
 
   <p>We can see the larger value sizes are starting to equal out the write speeds.
-  Chronicle Map continues to write the fastest, but it should be remembered that
-  it is not an index suitable for ordered key iteration. LMDB offers the fastest
-  read performance.</p>
+  LMDB offers the fastest read performance.</p>
 
   <h3>Random Access of 8,176 Byte Values</h3>
 
@@ -1542,12 +1533,6 @@ cat >> index.html <<'EOHTML'
   <p>After testing various workloads across different value sizes, we have seen a
   number of important differences between the implementations.</p>
 
-  <p>Before discussing the ordered key implementations, it is noted that Chronicle
-  Map offers a good option for unordered keys. It's consistently fast for both
-  reads and writes, plus storage space efficient. Chronicle Map also offers a
-  different scope than the other embedded key-value stores in this report. For
-  example, it lacks transactions but does offer replication.</p>
-
   <p>Ordered key implementations were the focus of this report. Those use cases which
   can employ ordered keys will always achieve much better read performance by
   iterating over a cursor. We saw this regardless of entry size, original write
@@ -1555,8 +1540,8 @@ cat >> index.html <<'EOHTML'
   enables ordered iteration whenever possible.</p>
 
   <p>Pure Java sorting implementations (MapDB and MVStore) generally showed
-  weaker performance compared with the native implementations (Chronicle Map,
-  LMDB and RocksDB). GC tuning may improve these results.</p>
+  weaker performance compared with the native implementations (LMDB
+  and RocksDB). GC tuning may improve these results.</p>
 
   <p>LMDB was always the fastest implementation for every read workload. This
   is unsurprising given its B+ Tree and copy-on-write design. LMDB's excellent

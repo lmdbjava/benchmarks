@@ -185,14 +185,14 @@ fi
 # RAM-scaled, excludes hash benchmarks to reduce execution time
 if [ ! -s "$OUTPUT_DIR/out-libs-5.json" ]; then
   echo "Run 5: Large value testing (${NUM_RUN5} entries, 2KB values)..."
-  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 120m -tu ms -p num=${NUM_RUN5} -p sequential=true,false -p batchSize=1000000 -p valSize=2026 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-5.json Chronicle LmdbJavaAgrona LmdbJavaByteBuffer LmdbLwjgl RocksDb MapDb > "$OUTPUT_DIR"/out-libs-5.txt 2>&1
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 120m -tu ms -p num=${NUM_RUN5} -p sequential=true,false -p batchSize=1000000 -p valSize=2026 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-5.json LmdbJavaAgrona LmdbJavaByteBuffer LmdbLwjgl RocksDb MapDb > "$OUTPUT_DIR"/out-libs-5.txt 2>&1
 fi
 
 # Run 6: Very large value (4-16KB) testing with fastest libraries only
 # RAM-scaled, excludes pure Java and slower LMDB implementations due to memory constraints
 if [ ! -s "$OUTPUT_DIR/out-libs-6.json" ]; then
   echo "Run 6: Very large value testing (${NUM_RUN6} entries, 4-16KB values)..."
-  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 360m -tu ms -p num=${NUM_RUN6} -p sequential=false -p batchSize=1000000 -p valSize=4080,8176,16368 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-6.json Chronicle LmdbJavaAgrona RocksDb > "$OUTPUT_DIR"/out-libs-6.txt 2>&1
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 360m -tu ms -p num=${NUM_RUN6} -p sequential=false -p batchSize=1000000 -p valSize=4080,8176,16368 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-6.json LmdbJavaAgrona RocksDb > "$OUTPUT_DIR"/out-libs-6.txt 2>&1
 fi
 
 echo ""

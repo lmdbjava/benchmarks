@@ -26,7 +26,6 @@
   <description>JMH benchmarks for LMDB and other embedded key-value stores</description>
   <properties>
     <agrona.version>2.7.2</agrona.version>
-    <chronicle-map.version>3.27ea1</chronicle-map.version>
     <commons-math3.version>3.6.1</commons-math3.version>
     <github.org>lmdbjava</github.org>
     <github.repo>benchmarks</github.repo>
@@ -59,11 +58,6 @@
       <groupId>com.h2database</groupId>
       <artifactId>h2-mvstore</artifactId>
       <version>${h2-mvstore.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>net.openhft</groupId>
-      <artifactId>chronicle-map</artifactId>
-      <version>${chronicle-map.version}</version>
     </dependency>
     <dependency>
       <groupId>org.agrona</groupId>

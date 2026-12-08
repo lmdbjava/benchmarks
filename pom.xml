@@ -51,7 +51,6 @@
     <sortpom-maven-plugin.version>4.0.0</sortpom-maven-plugin.version>
     <uberjar.name>benchmarks</uberjar.name>
     <versions-maven-plugin.version>2.19.1</versions-maven-plugin.version>
-    <xodus.version>2.0.1</xodus.version>
   </properties>
   <dependencies>
     <dependency>
@@ -103,16 +102,6 @@
       <groupId>org.iq80.leveldb</groupId>
       <artifactId>leveldb-api</artifactId>
       <version>${leveldb-api.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.jetbrains.xodus</groupId>
-      <artifactId>xodus-environment</artifactId>
-      <version>${xodus.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.jetbrains.xodus</groupId>
-      <artifactId>xodus-openAPI</artifactId>
-      <version>${xodus.version}</version>
     </dependency>
     <dependency>
       <groupId>org.lmdbjava</groupId>

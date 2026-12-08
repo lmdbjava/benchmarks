@@ -93,7 +93,6 @@ LEVELDB_VERSION=$(get_version "leveldbjni.version")
 ROCKSDB_VERSION=$(get_version "rocksdbjni.version")
 MAPDB_VERSION=$(get_version "mapdb.version")
 MVSTORE_VERSION=$(get_version "h2-mvstore.version")
-XODUS_VERSION=$(get_version "xodus.version")
 CHRONICLE_VERSION=$(get_version "chronicle-map.version")
 
 # Get benchmark date and mode
@@ -131,7 +130,6 @@ echo "  LevelDB: $LEVELDB_VERSION"
 echo "  RocksDB: $ROCKSDB_VERSION"
 echo "  MapDB: $MAPDB_VERSION"
 echo "  MVStore: $MVSTORE_VERSION"
-echo "  Xodus: $XODUS_VERSION"
 echo "  Chronicle Map: $CHRONICLE_VERSION"
 echo ""
 
@@ -173,7 +171,6 @@ cat >> index.html <<EOHTML
       <tr><td><a href="http://rocksdb.org/">RocksDB</a></td><td>${ROCKSDB_VERSION}</td><td>RocksDB</td></tr>
       <tr><td><a href="http://www.mapdb.org/">MapDB</a></td><td>${MAPDB_VERSION}</td><td>MapDB</td></tr>
       <tr><td><a href="http://h2database.com/html/mvstore.html">MVStore</a></td><td>${MVSTORE_VERSION}</td><td>MVStore</td></tr>
-      <tr><td><a href="https://github.com/JetBrains/xodus">Xodus</a></td><td>${XODUS_VERSION}</td><td>Xodus</td></tr>
       <tr><td><a href="https://github.com/OpenHFT/Chronicle-Map">Chronicle Map</a></td><td>${CHRONICLE_VERSION}</td><td>Chronicle</td></tr>
     </tbody>
   </table>
@@ -911,7 +908,7 @@ cat 4-size.html >> index.html
 cat >> index.html <<'EOHTML'
 
   <p>We begin by reviewing the storage space required by each implementation's
-  memory-mapped files. We can see that MVStore, Xodus, Chronicle and LevelDB are
+  memory-mapped files. We can see that MVStore, Chronicle and LevelDB are
   very efficient, requiring less than 20% overhead to store the data. LMDB
   requires around 89% more bytes than the size of a flat array, due to its B+
   tree layout and copy-on-write page allocation approach. These collectively
@@ -1587,7 +1584,7 @@ cat >> index.html <<'EOHTML'
   ordering, or even implementation. It is worth devising a key structure that
   enables ordered iteration whenever possible.</p>
 
-  <p>Pure Java sorting implementations (MapDB, MVStore, Xodus) generally showed
+  <p>Pure Java sorting implementations (MapDB and MVStore) generally showed
   weaker performance compared with the native implementations (Chronicle Map,
   LMDB, RocksDB and LevelDB). GC tuning may improve these results.</p>
 

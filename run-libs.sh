@@ -185,7 +185,7 @@ fi
 # RAM-scaled, excludes hash benchmarks to reduce execution time
 if [ ! -s "$OUTPUT_DIR/out-libs-5.json" ]; then
   echo "Run 5: Large value testing (${NUM_RUN5} entries, 2KB values)..."
-  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 120m -tu ms -p num=${NUM_RUN5} -p sequential=true,false -p batchSize=1000000 -p valSize=2026 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-5.json Chronicle LevelDb LmdbJavaAgrona LmdbJavaByteBuffer LmdbJni LmdbLwjgl RocksDb MapDb Xodus > "$OUTPUT_DIR"/out-libs-5.txt 2>&1
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 120m -tu ms -p num=${NUM_RUN5} -p sequential=true,false -p batchSize=1000000 -p valSize=2026 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-5.json Chronicle LevelDb LmdbJavaAgrona LmdbJavaByteBuffer LmdbJni LmdbLwjgl RocksDb MapDb > "$OUTPUT_DIR"/out-libs-5.txt 2>&1
 fi
 
 # Run 6: Very large value (4-16KB) testing with fastest libraries only

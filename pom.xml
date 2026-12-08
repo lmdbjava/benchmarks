@@ -33,7 +33,7 @@
     <h2-mvstore.version>2.5.252</h2-mvstore.version>
     <java.version>25</java.version>
     <jmh.version>1.37</jmh.version>
-    <jnr-posix.version>3.1.21</jnr-posix.version>
+    <jnr-posix.version>3.2.9</jnr-posix.version>
     <license-maven-plugin.version>4.6</license-maven-plugin.version>
     <lmdbjava.version>0.9.3</lmdbjava.version>
     <lwjgl.version>3.4.3</lwjgl.version>

@@ -178,7 +178,7 @@ fi
 # RAM-scaled to test int vs string keys and sequential vs random access patterns
 if [ ! -s "$OUTPUT_DIR/out-libs-4.json" ]; then
   echo "Run 4: All libraries with key and access pattern variants (${NUM_RUN4} entries)..."
-  java $JVM_OPTS -jar target/benchmarks.jar -rf json $ITER_OPTS $R_OPTS -to 60m -tu ms -p num=${NUM_RUN4} -p intKey=true,false -p sequential=true,false -rff "$OUTPUT_DIR"/out-libs-4.json > "$OUTPUT_DIR"/out-libs-4.txt 2>&1
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $ITER_OPTS $R_OPTS -to 60m -tu ms -p num=${NUM_RUN4} -p intKey=true,false -p sequential=true,false -rff "$OUTPUT_DIR"/out-libs-4.json LmdbJavaAgrona LmdbJavaByteBuffer LmdbLwjgl MapDb MvStore RocksDb > "$OUTPUT_DIR"/out-libs-4.txt 2>&1
 fi
 
 # Run 5: Large value (2KB) testing with broad library coverage

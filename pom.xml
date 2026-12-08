@@ -37,7 +37,7 @@
     <license-maven-plugin.version>4.6</license-maven-plugin.version>
     <lmdbjava.version>0.9.3</lmdbjava.version>
     <lwjgl.version>3.4.3</lwjgl.version>
-    <lz4-java.version>1.8.0</lz4-java.version>
+    <lz4-java.version>1.8.1</lz4-java.version>
     <mapdb.version>3.1.0</mapdb.version>
     <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
     <maven-dependency-plugin.version>3.9.0</maven-dependency-plugin.version>

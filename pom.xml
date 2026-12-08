@@ -219,6 +219,7 @@
                   <exclude>dev/**</exclude>
                   <exclude>bisect/**</exclude>
                   <exclude>lmdb/**</exclude>
+                  <exclude>upstream-bench/**</exclude>
                 </excludes>
               </licenseSet>
             </licenseSets>

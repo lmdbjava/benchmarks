@@ -89,7 +89,6 @@ JMH_VERSION=$(get_version "jmh.version")
 LMDBJAVA_VERSION=$(get_version "lmdbjava.version")
 LMDBJNI_VERSION=$(get_version "lmdbjni.version")
 LWJGL_VERSION=$(get_version "lwjgl.version")
-LEVELDB_VERSION=$(get_version "leveldbjni.version")
 ROCKSDB_VERSION=$(get_version "rocksdbjni.version")
 MAPDB_VERSION=$(get_version "mapdb.version")
 MVSTORE_VERSION=$(get_version "h2-mvstore.version")
@@ -126,7 +125,6 @@ echo "  JMH: $JMH_VERSION"
 echo "  LmdbJava: $LMDBJAVA_VERSION"
 echo "  LMDBJNI: $LMDBJNI_VERSION"
 echo "  LWJGL: $LWJGL_VERSION"
-echo "  LevelDB: $LEVELDB_VERSION"
 echo "  RocksDB: $ROCKSDB_VERSION"
 echo "  MapDB: $MAPDB_VERSION"
 echo "  MVStore: $MVSTORE_VERSION"
@@ -167,7 +165,6 @@ cat >> index.html <<EOHTML
       <tr><td><a href="https://github.com/lmdbjava/lmdbjava">LmdbJava</a> (Agrona DirectBuffer)</td><td>${LMDBJAVA_VERSION}</td><td>LMDB DB</td></tr>
       <tr><td><a href="https://github.com/deephacks/lmdbjni">LMDBJNI</a></td><td>${LMDBJNI_VERSION}</td><td>LMDB JNI</td></tr>
       <tr><td><a href="https://github.com/LWJGL/lwjgl3/">LWJGL</a></td><td>${LWJGL_VERSION}</td><td>LMDB JGL</td></tr>
-      <tr><td><a href="https://github.com/fusesource/leveldbjni">LevelDB</a></td><td>${LEVELDB_VERSION}</td><td>LevelDB</td></tr>
       <tr><td><a href="http://rocksdb.org/">RocksDB</a></td><td>${ROCKSDB_VERSION}</td><td>RocksDB</td></tr>
       <tr><td><a href="http://www.mapdb.org/">MapDB</a></td><td>${MAPDB_VERSION}</td><td>MapDB</td></tr>
       <tr><td><a href="http://h2database.com/html/mvstore.html">MVStore</a></td><td>${MVSTORE_VERSION}</td><td>MVStore</td></tr>
@@ -395,7 +392,6 @@ echo "Processing Run 2: Page Boundary Alignment..."
 # Run 2: Extract storage bytes from TXT file for random access
 grep 'sequential-false' out-libs-2.txt | grep 'after-close' | sed -r 's/Bytes\tafter-close\t([0-9]+)\torg.lmdbjava.bench.([a-z|A-Z]+).*-valSize-([0-9]+).*/\3|\2|\1/g' | \
   sed 's/LmdbJavaAgrona/LMDB_DB/g' | \
-  sed 's/LevelDb/LevelDB/g' | \
   sed 's/RocksDb/RocksDB/g' | \
   sort -t'|' -k2,2 -k1,1n | \
   awk -F'|' '{gsub(/_/, " ", $2); print $3, "\"" $2, $1 "\""}' > 2-size.dat
@@ -440,7 +436,7 @@ cat >> index.html <<'EOHTML'
 
   </figure>
 
-  <p>As shown, LevelDB and RocksDB achieve consistent performance across value sizes.
+  <p>As shown, RocksDB achieves consistent performance across value sizes.
   LMDB shows degradation if entry sizes are not well-aligned with its page size.
   Exceeding the entry size by a single byte requires an additional page. For
   example, moving from 2,026 byte values (2,030 byte entry including the 4 byte
@@ -449,7 +445,7 @@ cat >> index.html <<'EOHTML'
   requirements. Optimal entry sizes are (in bytes) 2,030, 4,084, 8,180, 12,276 and
   so on in 4,096 byte increments.</p>
 
-  <p>Given there is no disadvantage to LevelDB or RocksDB by using entry sizes that
+  <p>Given there is no disadvantage to RocksDB by using entry sizes that
   align well with LMDB page sizes, these will be used in later runs. Ensuring
   overall storage requirements are similar also enables a more reasonable comparison
   of each implementation's performance (as distinct from storage) trade-offs.</p>
@@ -461,8 +457,7 @@ echo "Processing Run 3: LSM Batch Size Optimization..."
 # Run 3: Extract write performance for different batch sizes
 jq -r '.[] | select(.benchmark | contains(".write")) |
   (.benchmark | split(".")[3] |
-    if . == "LevelDb" then "LevelDB"
-    elif . == "RocksDb" then "RocksDB"
+    if . == "RocksDb" then "RocksDB"
     else . end) as $impl |
   (.params.batchSize | tonumber / 1000000 | tostring) as $batch |
   "\($impl) \($batch)M \(.primaryMetric.score)"' out-libs-3.json | \
@@ -489,10 +484,10 @@ echo "  Generated 3-batchSize-writes.svg"
 # Append Run 3 section to HTML
 cat >> index.html <<'EOHTML'
 
-  <h2>Run 3: LevelDB and RocksDB Batch Sizes</h2>
+  <h2>Run 3: RocksDB Batch Sizes</h2>
 
-  <p>LevelDB and RocksDB are both LSM-based stores and benefit from inserting data in
-  batches. Both implementations handled large value sizes with a variety of very
+  <p>RocksDB is an LSM-based store and benefits from inserting data in
+  batches. It handled large value sizes with a variety of very
   large batch sizes. The graph below illustrates the batch size impact when writing
   sequential integer keys X 8,176 byte values.</p>
 
@@ -543,7 +538,6 @@ grep 'intKey-true-num-'${NUM_ENTRIES}'-sequential-false' out-libs-4.txt | grep '
   sed 's/LmdbJavaByteBuffer/LMDB_BB/g' | \
   sed 's/LmdbJni/LMDB_JNI/g' | \
   sed 's/LmdbLwjgl/LMDB_JGL/g' | \
-  sed 's/LevelDb/LevelDB/g' | \
   sed 's/RocksDb/RocksDB/g' | \
   sed 's/MapDb/MapDB/g' | \
   sed 's/MvStore/MVStore/g' | \
@@ -615,7 +609,6 @@ jq -r '.[] | select(.params.intKey == "true") |
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
     elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
-    elif . == "LevelDb" then "LevelDB"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
     elif . == "MvStore" then "MVStore"
@@ -684,7 +677,6 @@ jq -r '.[] | select(.params.intKey == "false") |
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
     elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
-    elif . == "LevelDb" then "LevelDB"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
     elif . == "MvStore" then "MVStore"
@@ -753,7 +745,6 @@ jq -r '.[] | select(.params.intKey == "true") |
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
     elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
-    elif . == "LevelDb" then "LevelDB"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
     elif . == "MvStore" then "MVStore"
@@ -822,7 +813,6 @@ jq -r '.[] | select(.params.intKey == "false") |
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
     elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
-    elif . == "LevelDb" then "LevelDB"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
     elif . == "MvStore" then "MVStore"
@@ -908,7 +898,7 @@ cat 4-size.html >> index.html
 cat >> index.html <<'EOHTML'
 
   <p>We begin by reviewing the storage space required by each implementation's
-  memory-mapped files. We can see that MVStore, Chronicle and LevelDB are
+  memory-mapped files. We can see that MVStore and Chronicle are
   very efficient, requiring less than 20% overhead to store the data. LMDB
   requires around 89% more bytes than the size of a flat array, due to its B+
   tree layout and copy-on-write page allocation approach. These collectively
@@ -995,7 +985,6 @@ grep 'intKey-true-num-'${NUM_ENTRIES_5}'-sequential-false.*valSize-2026' out-lib
   sed 's/LmdbJavaByteBuffer/LMDB_BB/g' | \
   sed 's/LmdbJni/LMDB_JNI/g' | \
   sed 's/LmdbLwjgl/LMDB_JGL/g' | \
-  sed 's/LevelDb/LevelDB/g' | \
   sed 's/RocksDb/RocksDB/g' | \
   sed 's/MapDb/MapDB/g' | \
   awk -F'|' '!seen[$2]++ {
@@ -1068,7 +1057,6 @@ jq -r '.[] | select(.params.intKey == "true") |
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
     elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
-    elif . == "LevelDb" then "LevelDB"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
     else . end) as $impl |
@@ -1125,7 +1113,6 @@ jq -r '.[] | select(.params.intKey == "true") |
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
     elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
-    elif . == "LevelDb" then "LevelDB"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
     else . end) as $impl |
@@ -1231,8 +1218,8 @@ cat >> index.html <<'EOHTML'
   </figure>
 
   <p>LMDB easily remains the fastest with random reads. However, random writes
-  involving these larger values are a different story, with the two native LSM
-  implementations completing the write workloads much faster than LMDB.</p>
+  involving these larger values are a different story, with RocksDB
+  completing the write workloads much faster than LMDB.</p>
 
 EOHTML
 
@@ -1251,7 +1238,6 @@ for VALSIZE in 4080 8176 16368; do
   grep "intKey-true-num-${NUM_ENTRIES_6}-sequential-false.*valSize-${VALSIZE}" out-libs-6.txt | grep 'after-close' | \
     sed -r 's/Bytes\tafter-close\t([0-9]+)\torg.lmdbjava.bench.([a-z|A-Z]+).*/\1|\2/g' | \
     sed 's/LmdbJavaAgrona/LMDB_DB/g' | \
-    sed 's/LevelDb/LevelDB/g' | \
     sed 's/RocksDb/RocksDB/g' | \
     awk -F'|' '!seen[$2]++ {
       gsub(/_/, " ", $2);
@@ -1320,7 +1306,6 @@ GNUPLOT
     (.benchmark | split(".")[-1]) as $bench |
     (.benchmark | split(".")[3] |
       if . == "LmdbJavaAgrona" then "LMDB DB"
-      elif . == "LevelDb" then "LevelDB"
       elif . == "RocksDb" then "RocksDB"
       else . end) as $impl |
     "true \"\($bench).\($impl)\" false \(.primaryMetric.score)"' out-libs-6.json > 6-intKey-rnd-${VALSIZE}-all.dat
@@ -1446,7 +1431,7 @@ cat >> index.html <<'EOHTML'
 
   </figure>
 
-  <p>Now that much larger values are in use, we start to see the LSM implementations
+  <p>Now that much larger values are in use, we start to see RocksDB
   slowed down by write amplification. LMDB offers the fastest reads.</p>
 
   <h3>Random Access of 16,368 Byte Values</h3>
@@ -1483,7 +1468,7 @@ cat >> index.html <<'EOHTML'
   </figure>
 
   <p>The write amplification issue seen with the earlier 8,176 byte benchmark
-  continues, with the LSM implementations further slowing down.</p>
+  continues, with RocksDB further slowing down.</p>
 
 EOHTML
 
@@ -1538,7 +1523,6 @@ jq -r '.[] | select(.params.intKey == "true") |
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
     elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
-    elif . == "LevelDb" then "LevelDB"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
     elif . == "MvStore" then "MVStore"
@@ -1586,7 +1570,7 @@ cat >> index.html <<'EOHTML'
 
   <p>Pure Java sorting implementations (MapDB and MVStore) generally showed
   weaker performance compared with the native implementations (Chronicle Map,
-  LMDB, RocksDB and LevelDB). GC tuning may improve these results.</p>
+  LMDB and RocksDB). GC tuning may improve these results.</p>
 
   <p>LMDB was always the fastest implementation for every read workload. This
   is unsurprising given its B+ Tree and copy-on-write design. LMDB's excellent
@@ -1595,8 +1579,8 @@ cat >> index.html <<'EOHTML'
   <p>Write workloads show more variation in the results. Small value sizes (100
   bytes) were written more quickly by LMDB than any other sorted key
   implementation. As value sizes increased toward 2 KB, this situation reversed
-  and LMDB became much slower than RocksDB and LevelDB. However, once value sizes
-  reached the 4 KB region, the differences between LMDB, LevelDB and RocksDB
+  and LMDB became much slower than RocksDB. However, once value sizes
+  reached the 4 KB region, the differences between LMDB and RocksDB
   diminished significantly. At 8 KB and beyond, LMDB was materially faster for
   writes. This finding is readily explained by the write amplification necessary
   in LSM-based implementations.</p>
@@ -1613,11 +1597,11 @@ cat >> index.html <<'EOHTML'
 
   <p>In terms of broader efficiency, LMDB operates in the same thread as its caller
   and therefore the performance reported above is a total indication of LMDB cost.
-  On the other hand, RocksDB and LevelDB use a second thread for write compaction.
+  On the other hand, RocksDB uses a second thread for write compaction.
   This second thread may compete with application workloads on busy servers. We
   also see a similar efficiency concern around operating system file handle
-  consumption. While LMDB only requires two open files, RocksDB and LevelDB both
-  require tens to hundreds of thousands of open files to operate.</p>
+  consumption. While LMDB only requires two open files, RocksDB
+  requires tens to hundreds of thousands of open files to operate.</p>
 
   <p>The qualitative dimensions of each implementation should also be considered. For
   example, consider recovery time from dirty shutdown (process/OS/server crash),

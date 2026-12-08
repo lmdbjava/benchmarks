@@ -34,8 +34,6 @@
     <java.version>25</java.version>
     <jmh.version>1.37</jmh.version>
     <jnr-posix.version>3.1.21</jnr-posix.version>
-    <leveldb-api.version>0.12</leveldb-api.version>
-    <leveldbjni.version>1.8</leveldbjni.version>
     <license-maven-plugin.version>4.6</license-maven-plugin.version>
     <lmdbjava.version>0.9.2</lmdbjava.version>
     <lmdbjni.version>0.4.7</lmdbjni.version>
@@ -87,21 +85,6 @@
       <groupId>org.deephacks.lmdbjni</groupId>
       <artifactId>lmdbjni-linux64</artifactId>
       <version>${lmdbjni.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.fusesource.leveldbjni</groupId>
-      <artifactId>leveldbjni</artifactId>
-      <version>${leveldbjni.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.fusesource.leveldbjni</groupId>
-      <artifactId>leveldbjni-linux64</artifactId>
-      <version>${leveldbjni.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.iq80.leveldb</groupId>
-      <artifactId>leveldb-api</artifactId>
-      <version>${leveldb-api.version}</version>
     </dependency>
     <dependency>
       <groupId>org.lmdbjava</groupId>

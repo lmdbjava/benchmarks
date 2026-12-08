@@ -19,7 +19,6 @@ of open source, embedded, memory-mapped, key-value stores available from Java:
   `ByteBuffer` and an [Agrona](https://github.com/real-logic/Agrona) buffer)
 * [LMDBJNI](https://github.com/deephacks/lmdbjni)
 * [Lightweight Java Game Library](https://github.com/LWJGL/lwjgl3/) (LMDB API)
-* [LevelDBJNI](https://github.com/fusesource/leveldbjni)
 * [RocksDB](http://rocksdb.org/)
 * [MVStore](http://h2database.com/html/mvstore.html) (pure Java)
 * [MapDB](http://www.mapdb.org/) (pure Java)
@@ -86,7 +85,7 @@ Use the `run-libs.sh` script to compare different key-value store libraries:
 The benchmark auto-scales based on available RAM and caps at 1 million entries.
 Results are written to `target/benchmark-libs/`.
 
-**File handle limit:** Benchmark mode requires at least 1 million file handles for RocksDB and LevelDB LSM operations:
+**File handle limit:** Benchmark mode requires at least 1 million file handles for RocksDB LSM operations:
 
 ```bash
 ulimit -n 1000000

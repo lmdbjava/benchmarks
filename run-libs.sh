@@ -128,7 +128,7 @@ else
   SS_OPTS="-bm ss -wi 1 -i 1 -f 1"
 fi
 
-# Benchmark mode requires high file handle limits for RocksDB/LevelDB LSM operations
+# Benchmark mode requires high file handle limits for RocksDB LSM operations
 if [ "$MODE" = "benchmark" ]; then
   CURRENT_ULIMIT=$(ulimit -n)
   REQUIRED_ULIMIT=1000000
@@ -164,14 +164,14 @@ fi
 # RAM-scaled to test performance at different page sizes (2026/2027, 4080/4081, 8176/8177, 16368/16369)
 if [ ! -s "$OUTPUT_DIR/out-libs-2.json" ]; then
   echo "Run 2: Value size testing (${NUM_RUN2} entries)..."
-  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 10m -tu ms -p num=${NUM_RUN2} -p sequential=true,false -p valSize=2026,2027,4080,4081,8176,8177,16368,16369 -e readCrc -e readRev -e readSeq -e readXxh32 -e write -rff "$OUTPUT_DIR"/out-libs-2.json LevelDb LmdbJavaAgrona RocksDb > "$OUTPUT_DIR"/out-libs-2.txt 2>&1
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 10m -tu ms -p num=${NUM_RUN2} -p sequential=true,false -p valSize=2026,2027,4080,4081,8176,8177,16368,16369 -e readCrc -e readRev -e readSeq -e readXxh32 -e write -rff "$OUTPUT_DIR"/out-libs-2.json LmdbJavaAgrona RocksDb > "$OUTPUT_DIR"/out-libs-2.txt 2>&1
 fi
 
-# Run 3: LSM batch size optimization for LevelDB and RocksDB with 8KB values
+# Run 3: LSM batch size optimization for RocksDB with 8KB values
 # RAM-scaled to evaluate 1M vs 10M batch sizes on write performance
 if [ ! -s "$OUTPUT_DIR/out-libs-3.json" ]; then
   echo "Run 3: Batch size evaluation (${NUM_RUN3} entries)..."
-  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 60m -tu ms -p num=${NUM_RUN3} -p valSize=8176 -p batchSize=1000000,10000000 -e readCrc -e readKey -e readRev -e readSeq -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-3.json LevelDb RocksDb > "$OUTPUT_DIR"/out-libs-3.txt 2>&1
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 60m -tu ms -p num=${NUM_RUN3} -p valSize=8176 -p batchSize=1000000,10000000 -e readCrc -e readKey -e readRev -e readSeq -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-3.json RocksDb > "$OUTPUT_DIR"/out-libs-3.txt 2>&1
 fi
 
 # Run 4: Comprehensive test of all libraries with 100B values
@@ -185,14 +185,14 @@ fi
 # RAM-scaled, excludes hash benchmarks to reduce execution time
 if [ ! -s "$OUTPUT_DIR/out-libs-5.json" ]; then
   echo "Run 5: Large value testing (${NUM_RUN5} entries, 2KB values)..."
-  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 120m -tu ms -p num=${NUM_RUN5} -p sequential=true,false -p batchSize=1000000 -p valSize=2026 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-5.json Chronicle LevelDb LmdbJavaAgrona LmdbJavaByteBuffer LmdbJni LmdbLwjgl RocksDb MapDb > "$OUTPUT_DIR"/out-libs-5.txt 2>&1
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 120m -tu ms -p num=${NUM_RUN5} -p sequential=true,false -p batchSize=1000000 -p valSize=2026 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-5.json Chronicle LmdbJavaAgrona LmdbJavaByteBuffer LmdbJni LmdbLwjgl RocksDb MapDb > "$OUTPUT_DIR"/out-libs-5.txt 2>&1
 fi
 
 # Run 6: Very large value (4-16KB) testing with fastest libraries only
 # RAM-scaled, excludes pure Java and slower LMDB implementations due to memory constraints
 if [ ! -s "$OUTPUT_DIR/out-libs-6.json" ]; then
   echo "Run 6: Very large value testing (${NUM_RUN6} entries, 4-16KB values)..."
-  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 360m -tu ms -p num=${NUM_RUN6} -p sequential=false -p batchSize=1000000 -p valSize=4080,8176,16368 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-6.json Chronicle LevelDb LmdbJavaAgrona RocksDb > "$OUTPUT_DIR"/out-libs-6.txt 2>&1
+  java $JVM_OPTS -jar target/benchmarks.jar -rf json $SS_OPTS $R_OPTS -to 360m -tu ms -p num=${NUM_RUN6} -p sequential=false -p batchSize=1000000 -p valSize=4080,8176,16368 -e readCrc -e readRev -e readXxh32 -rff "$OUTPUT_DIR"/out-libs-6.json Chronicle LmdbJavaAgrona RocksDb > "$OUTPUT_DIR"/out-libs-6.txt 2>&1
 fi
 
 echo ""

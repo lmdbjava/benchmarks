@@ -47,7 +47,7 @@
     <rocksdbjni.version>11.14.0</rocksdbjni.version>
     <sortpom-maven-plugin.version>4.0.0</sortpom-maven-plugin.version>
     <uberjar.name>benchmarks</uberjar.name>
-    <versions-maven-plugin.version>2.19.1</versions-maven-plugin.version>
+    <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
   </properties>
   <dependencies>
     <dependency>

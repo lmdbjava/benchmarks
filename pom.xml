@@ -44,7 +44,7 @@
     <maven-shade-plugin.version>3.6.1</maven-shade-plugin.version>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <rocksdbjni.version>10.4.2</rocksdbjni.version>
+    <rocksdbjni.version>11.14.0</rocksdbjni.version>
     <sortpom-maven-plugin.version>4.0.0</sortpom-maven-plugin.version>
     <uberjar.name>benchmarks</uberjar.name>
     <versions-maven-plugin.version>2.19.1</versions-maven-plugin.version>

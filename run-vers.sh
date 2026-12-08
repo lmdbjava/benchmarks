@@ -39,7 +39,7 @@ fi
 echo "Detected RAM: ${TOTAL_RAM_GB} GB"
 
 # LmdbJava versions to test
-MAVEN_VERSIONS=(0.0.5 0.5.0 0.8.3 0.9.2 0.9.3)
+MAVEN_VERSIONS=(0.9.3)
 BRANCH_VERSIONS=(master 0.9)
 
 case $MODE in

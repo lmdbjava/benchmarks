@@ -36,7 +36,6 @@
     <jnr-posix.version>3.1.21</jnr-posix.version>
     <license-maven-plugin.version>4.6</license-maven-plugin.version>
     <lmdbjava.version>0.9.2</lmdbjava.version>
-    <lmdbjni.version>0.4.7</lmdbjni.version>
     <lwjgl.version>3.3.6</lwjgl.version>
     <lz4-java.version>1.8.0</lz4-java.version>
     <mapdb.version>3.1.0</mapdb.version>
@@ -75,16 +74,6 @@
       <groupId>org.apache.commons</groupId>
       <artifactId>commons-math3</artifactId>
       <version>${commons-math3.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.deephacks.lmdbjni</groupId>
-      <artifactId>lmdbjni</artifactId>
-      <version>${lmdbjni.version}</version>
-    </dependency>
-    <dependency>
-      <groupId>org.deephacks.lmdbjni</groupId>
-      <artifactId>lmdbjni-linux64</artifactId>
-      <version>${lmdbjni.version}</version>
     </dependency>
     <dependency>
       <groupId>org.lmdbjava</groupId>

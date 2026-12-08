@@ -17,7 +17,6 @@ of open source, embedded, memory-mapped, key-value stores available from Java:
 
 * [LmdbJava](https://github.com/lmdbjava/lmdbjava) (with fast `ByteBuffer`, safe
   `ByteBuffer` and an [Agrona](https://github.com/real-logic/Agrona) buffer)
-* [LMDBJNI](https://github.com/deephacks/lmdbjni)
 * [Lightweight Java Game Library](https://github.com/LWJGL/lwjgl3/) (LMDB API)
 * [RocksDB](http://rocksdb.org/)
 * [MVStore](http://h2database.com/html/mvstore.html) (pure Java)

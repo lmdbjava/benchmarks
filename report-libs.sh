@@ -87,7 +87,6 @@ get_version() {
 
 JMH_VERSION=$(get_version "jmh.version")
 LMDBJAVA_VERSION=$(get_version "lmdbjava.version")
-LMDBJNI_VERSION=$(get_version "lmdbjni.version")
 LWJGL_VERSION=$(get_version "lwjgl.version")
 ROCKSDB_VERSION=$(get_version "rocksdbjni.version")
 MAPDB_VERSION=$(get_version "mapdb.version")
@@ -123,7 +122,6 @@ echo ""
 echo "Library Versions:"
 echo "  JMH: $JMH_VERSION"
 echo "  LmdbJava: $LMDBJAVA_VERSION"
-echo "  LMDBJNI: $LMDBJNI_VERSION"
 echo "  LWJGL: $LWJGL_VERSION"
 echo "  RocksDB: $ROCKSDB_VERSION"
 echo "  MapDB: $MAPDB_VERSION"
@@ -163,7 +161,6 @@ cat >> index.html <<EOHTML
     <tbody>
       <tr><td><a href="https://github.com/lmdbjava/lmdbjava">LmdbJava</a> (ByteBuffer)</td><td>${LMDBJAVA_VERSION}</td><td>LMDB BB</td></tr>
       <tr><td><a href="https://github.com/lmdbjava/lmdbjava">LmdbJava</a> (Agrona DirectBuffer)</td><td>${LMDBJAVA_VERSION}</td><td>LMDB DB</td></tr>
-      <tr><td><a href="https://github.com/deephacks/lmdbjni">LMDBJNI</a></td><td>${LMDBJNI_VERSION}</td><td>LMDB JNI</td></tr>
       <tr><td><a href="https://github.com/LWJGL/lwjgl3/">LWJGL</a></td><td>${LWJGL_VERSION}</td><td>LMDB JGL</td></tr>
       <tr><td><a href="http://rocksdb.org/">RocksDB</a></td><td>${ROCKSDB_VERSION}</td><td>RocksDB</td></tr>
       <tr><td><a href="http://www.mapdb.org/">MapDB</a></td><td>${MAPDB_VERSION}</td><td>MapDB</td></tr>
@@ -268,7 +265,6 @@ jq -r '.[] | select(.benchmark | contains(".write")) |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     else . end) as $impl |
   (if .params.sync == "true" then "sync" else "nosync" end) as $sync |
@@ -301,7 +297,6 @@ jq -r '.[] | select(.benchmark | contains(".write")) |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     else . end) as $impl |
   (if .params.writeMap == "true" then "wm" else "!wm" end) as $wmap |
@@ -536,7 +531,6 @@ grep 'intKey-true-num-'${NUM_ENTRIES}'-sequential-false' out-libs-4.txt | grep '
   sed -r 's/Bytes\tafter-close\t([0-9]+)\torg.lmdbjava.bench.([a-z|A-Z]+).*/\1|\2/g' | \
   sed 's/LmdbJavaAgrona/LMDB_DB/g' | \
   sed 's/LmdbJavaByteBuffer/LMDB_BB/g' | \
-  sed 's/LmdbJni/LMDB_JNI/g' | \
   sed 's/LmdbLwjgl/LMDB_JGL/g' | \
   sed 's/RocksDb/RocksDB/g' | \
   sed 's/MapDb/MapDB/g' | \
@@ -607,7 +601,6 @@ jq -r '.[] | select(.params.intKey == "true") |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
@@ -675,7 +668,6 @@ jq -r '.[] | select(.params.intKey == "false") |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
@@ -743,7 +735,6 @@ jq -r '.[] | select(.params.intKey == "true") |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
@@ -811,7 +802,6 @@ jq -r '.[] | select(.params.intKey == "false") |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
@@ -983,7 +973,6 @@ grep 'intKey-true-num-'${NUM_ENTRIES_5}'-sequential-false.*valSize-2026' out-lib
   sed -r 's/Bytes\tafter-close\t([0-9]+)\torg.lmdbjava.bench.([a-z|A-Z]+).*/\1|\2/g' | \
   sed 's/LmdbJavaAgrona/LMDB_DB/g' | \
   sed 's/LmdbJavaByteBuffer/LMDB_BB/g' | \
-  sed 's/LmdbJni/LMDB_JNI/g' | \
   sed 's/LmdbLwjgl/LMDB_JGL/g' | \
   sed 's/RocksDb/RocksDB/g' | \
   sed 's/MapDb/MapDB/g' | \
@@ -1055,7 +1044,6 @@ jq -r '.[] | select(.params.intKey == "true") |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
@@ -1111,7 +1099,6 @@ jq -r '.[] | select(.params.intKey == "true") |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"
@@ -1521,7 +1508,6 @@ jq -r '.[] | select(.params.intKey == "true") |
   (.benchmark | split(".")[3] |
     if . == "LmdbJavaAgrona" then "LMDB DB"
     elif . == "LmdbJavaByteBuffer" then "LMDB BB"
-    elif . == "LmdbJni" then "LMDB JNI"
     elif . == "LmdbLwjgl" then "LMDB JGL"
     elif . == "RocksDb" then "RocksDB"
     elif . == "MapDb" then "MapDB"

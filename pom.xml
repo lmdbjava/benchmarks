@@ -30,7 +30,7 @@
     <commons-math3.version>3.6.1</commons-math3.version>
     <github.org>lmdbjava</github.org>
     <github.repo>benchmarks</github.repo>
-    <h2-mvstore.version>2.4.240</h2-mvstore.version>
+    <h2-mvstore.version>2.5.252</h2-mvstore.version>
     <java.version>25</java.version>
     <jmh.version>1.37</jmh.version>
     <jnr-posix.version>3.1.21</jnr-posix.version>

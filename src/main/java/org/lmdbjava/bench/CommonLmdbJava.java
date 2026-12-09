@@ -26,6 +26,7 @@ import static org.lmdbjava.EnvFlags.MDB_WRITEMAP;
 import static org.openjdk.jmh.annotations.Scope.Benchmark;
 
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -99,8 +100,35 @@ public class CommonLmdbJava<T> extends Common {
         .setMaxReaders(2)
         .open(tmp, POSIX_MODE, envFlags);
 
-    final DbiFlags[] flags = dbiFlags(intKey);
-    db = env.openDbi("db", flags);
+    db = openDbi(env, dbiFlags(intKey));
+  }
+
+  /**
+   * Opens the database the way each LmdbJava version recommends: the
+   * {@code Env.createDbi()} builder with its default comparator where it
+   * exists, otherwise {@link Env#openDbi(String, DbiFlags...)}.
+   */
+  @SuppressWarnings("unchecked")
+  static <T> Dbi<T> openDbi(final Env<T> env, final DbiFlags[] flags) {
+    final Method createDbi;
+    try {
+      createDbi = Env.class.getMethod("createDbi");
+    } catch (final NoSuchMethodException e) {
+      return env.openDbi("db", flags);
+    }
+    try {
+      final Object builder = createDbi.invoke(env);
+      final Object named = builder.getClass()
+          .getMethod("setDbName", String.class).invoke(builder, "db");
+      final Object compared = named.getClass()
+          .getMethod("withDefaultComparator").invoke(named);
+      final Object flagged = compared.getClass()
+          .getMethod("setDbiFlags", DbiFlags[].class)
+          .invoke(compared, (Object) flags);
+      return (Dbi<T>) flagged.getClass().getMethod("open").invoke(flagged);
+    } catch (final ReflectiveOperationException e) {
+      throw new IllegalStateException("Cannot open Dbi via createDbi()", e);
+    }
   }
 
   @Override

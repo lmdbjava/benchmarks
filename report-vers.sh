@@ -294,6 +294,7 @@ cat >> index.html <<'EOHTML'
     <li><strong>Value Size:</strong> 100 bytes</li>
     <li><strong>Access Pattern:</strong> Sequential</li>
     <li><strong>Benchmarks:</strong> All 6 operations (readCrc, readKey, readRev, readSeq, readXxh64, write)</li>
+    <li><strong>Database Open:</strong> <code>Env.createDbi()</code> with <code>withDefaultComparator()</code> where available (0.10.0 and later), otherwise <code>Env.openDbi()</code></li>
     <li><strong>Key Ranges:</strong> <code>LmdbJavaCursorIterable</code> iterates all 18 <code>KeyRange</code> types over 16-byte zero-padded string keys, which sort identically under signed and unsigned comparison</li>
   </ul>
 EOHTML

@@ -17,8 +17,9 @@
 
 set -euo pipefail
 
-# Usage: ./run-vers.sh [smoketest|benchmark [ram_percent]]
+# Usage: ./run-vers.sh [smoketest|quick|benchmark [ram_percent]]
 # smoketest: Fixed 1K entries for quick verification
+# quick: Fixed 1M entries, three short forks, for an indicative sanity check
 # benchmark: Auto-scale entries based on RAM (default 25%, capped at 1M entries)
 
 MODE="${1:-benchmark}"
@@ -42,6 +43,8 @@ echo "Detected RAM: ${TOTAL_RAM_GB} GB"
 MAVEN_VERSIONS=(0.9.3)
 BRANCH_VERSIONS=(master 0.9)
 
+MODE_OPTS=""
+
 case $MODE in
   smoketest)
     # Fixed small dataset for verification (fast, no warmup)
@@ -49,6 +52,15 @@ case $MODE in
     R_OPTS="-r 3s"
     NUM_ENTRIES=1000
     echo "Running in SMOKETEST mode (1K entries, fast verification)"
+    ;;
+
+  quick)
+    # Indicative comparison: three forks with brief warmup and measurement
+    ITER_OPTS="-wi 1 -i 2 -f 3"
+    R_OPTS="-w 5s -r 5s"
+    NUM_ENTRIES=1000000
+    MODE_OPTS="-Dbench.mode=quick"
+    echo "Running in QUICK mode (1M entries, three short forks, indicative only)"
     ;;
 
   benchmark)
@@ -73,8 +85,9 @@ case $MODE in
     ;;
 
   *)
-    echo "Usage: $0 [smoketest|benchmark [ram_percent]]"
+    echo "Usage: $0 [smoketest|quick|benchmark [ram_percent]]"
     echo "  smoketest: Fixed 1K entries for quick verification"
+    echo "  quick: Fixed 1M entries, three short forks, indicative only"
     echo "  benchmark [percent]: Auto-scale entries based on system RAM (default 25%, max 1M entries)"
     echo ""
     echo "Examples:"
@@ -94,7 +107,7 @@ TEMP_OUTPUT_DIR=$(mktemp -d)
 echo "Using temporary directory: ${TEMP_OUTPUT_DIR}"
 
 # JVM flags for Java 9+ module system compatibility
-JVM_OPTS="--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --enable-native-access=ALL-UNNAMED"
+JVM_OPTS="--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.lang.reflect=ALL-UNNAMED --add-opens java.base/java.nio=ALL-UNNAMED --add-exports java.base/jdk.internal.misc=ALL-UNNAMED --add-exports java.base/sun.nio.ch=ALL-UNNAMED --add-exports jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --enable-native-access=ALL-UNNAMED ${MODE_OPTS}"
 
 # Backup original pom.xml
 cp pom.xml pom.xml.backup

@@ -115,6 +115,9 @@ Use the `run-vers.sh` script to test LmdbJava performance across versions:
 # Quick smoke test (1K entries, fast verification)
 ./run-vers.sh smoketest
 
+# Indicative comparison (1M entries, three short forks)
+./run-vers.sh quick
+
 # Full benchmark using 25% of system RAM (default)
 ./run-vers.sh benchmark
 

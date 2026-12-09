@@ -44,6 +44,8 @@ get_benchmark_mode() {
   local warmup_iterations=$(jq -r '.[0].warmupIterations' "$json_file")
   if [ "$warmup_iterations" = "0" ]; then
     echo "smoketest"
+  elif jq -e '.[0].jvmArgs | index("-Dbench.mode=quick")' "$json_file" > /dev/null; then
+    echo "quick"
   else
     echo "benchmark"
   fi
@@ -213,6 +215,16 @@ emit_smoketest_warning() {
       <li>Minimal entry counts</li>
       <li>Short runtime</li>
     </ul>
+    <p>For valid performance results, run the benchmark script with <code>benchmark</code> mode instead.</p>
+  </blockquote>
+WARNING
+  elif [ "$bench_mode" = "quick" ]; then
+    cat <<'WARNING'
+  <blockquote style="border-left: 4px solid #f0ad4e; background: #fcf8e3; padding: 1em;">
+    <strong>⚠️ QUICK RESULTS</strong>
+    <p>This report was generated from a <strong>quick run</strong>: three forks, each with one
+    brief warmup and two short iterations. Results are indicative only and unsuitable for fine
+    comparisons.</p>
     <p>For valid performance results, run the benchmark script with <code>benchmark</code> mode instead.</p>
   </blockquote>
 WARNING

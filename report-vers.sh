@@ -115,6 +115,7 @@ set output 'version-comparison.svg'
 set style fill solid 0.25 border
 set boxwidth 0.5
 set grid y
+set yrange [0:*]
 set multiplot layout 2,3 title "LmdbJava Performance Regression Testing\nMilliseconds per Operation (Smaller is Better)"
 set ylabel "ms / operation"
 set xlabel ""
@@ -138,11 +139,12 @@ gnuplot vers-multiplot.gnuplot
 
 {
   cat <<'GNUPLOT'
-set terminal svg size 1000,1400 noenhanced
+set terminal svg size 1000,2100 noenhanced
 set output 'range-comparison.svg'
 set style fill solid 0.25 border
 set boxwidth 0.5
 set grid y
+set yrange [0:*]
 set multiplot layout 6,3 title "LmdbJava CursorIterable Key Ranges\nMilliseconds per Operation (Smaller is Better)"
 set ylabel "ms / operation"
 set xlabel ""

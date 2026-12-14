@@ -44,8 +44,10 @@ import java.util.zip.CRC32;
 import org.lmdbjava2.Cursor;
 import org.lmdbjava2.CursorIterable;
 import org.lmdbjava2.Dbi;
+import org.lmdbjava2.DbiFlagSet;
 import org.lmdbjava2.Entry;
 import org.lmdbjava2.Env;
+import org.lmdbjava2.EnvFlagSet;
 import org.lmdbjava2.KeyRange;
 import org.lmdbjava2.PutFlagSet;
 import org.lmdbjava2.Txn;
@@ -82,25 +84,26 @@ public class New implements Store {
   @Override
   public void open(final File dir, final long mapSize) {
     env =
-        Env.create(arena)
-            .setMapSize(mapSize)
-            .setMaxDbs(MAX_DBS)
-            .setMaxReaders(MAX_READERS)
-            .setFilePermissions(POSIX_MODE)
-            .setEnvFlags(MDB_NOTLS, MDB_NOSYNC, MDB_WRITEMAP)
+        Env.builder()
+            .arena(arena)
+            .mapSize(mapSize)
+            .maxDbs(MAX_DBS)
+            .maxReaders(MAX_READERS)
+            .filePermissions(POSIX_MODE)
+            .flags(EnvFlagSet.of(MDB_NOTLS, MDB_NOSYNC, MDB_WRITEMAP))
             .open(dir.toPath());
     for (final Table t : Table.values()) {
       dbis[t.ordinal()] =
           t == Table.INDEX
-              ? env.createDbi()
-                  .setDbName(t.dbName)
-                  .withDefaultComparator()
-                  .setDbiFlags(MDB_CREATE, MDB_DUPSORT, MDB_DUPFIXED)
+              ? env.dbiBuilder()
+                  .name(t.dbName)
+                  .defaultComparator()
+                  .flags(DbiFlagSet.of(MDB_CREATE, MDB_DUPSORT, MDB_DUPFIXED))
                   .open()
-              : env.createDbi()
-                  .setDbName(t.dbName)
-                  .withDefaultComparator()
-                  .setDbiFlags(MDB_CREATE)
+              : env.dbiBuilder()
+                  .name(t.dbName)
+                  .defaultComparator()
+                  .flags(MDB_CREATE)
                   .open();
     }
     writerKeys = new Keys(arena);

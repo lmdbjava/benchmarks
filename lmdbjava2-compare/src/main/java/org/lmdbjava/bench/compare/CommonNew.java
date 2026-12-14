@@ -28,8 +28,9 @@ import java.util.Set;
 import java.util.zip.CRC32;
 import org.lmdbjava2.Cursor;
 import org.lmdbjava2.Dbi;
-import org.lmdbjava2.DbiFlags;
+import org.lmdbjava2.DbiFlagSet;
 import org.lmdbjava2.Env;
+import org.lmdbjava2.EnvFlagSet;
 import org.lmdbjava2.EnvFlags;
 import org.lmdbjava2.Txn;
 import org.openjdk.jmh.annotations.Param;
@@ -51,11 +52,11 @@ public class CommonNew extends Common {
   @Param("true")
   boolean writeMap;
 
-  static DbiFlags[] dbiFlags(final boolean intKey) {
-    return intKey ? new DbiFlags[] {MDB_CREATE, MDB_INTEGERKEY} : new DbiFlags[] {MDB_CREATE};
+  static DbiFlagSet dbiFlags(final boolean intKey) {
+    return intKey ? DbiFlagSet.of(MDB_CREATE, MDB_INTEGERKEY) : MDB_CREATE;
   }
 
-  static EnvFlags[] envFlags(final boolean writeMap, final boolean sync) {
+  static EnvFlagSet envFlags(final boolean writeMap, final boolean sync) {
     final Set<EnvFlags> envFlagSet = new HashSet<>();
     if (writeMap) {
       envFlagSet.add(MDB_WRITEMAP);
@@ -63,7 +64,7 @@ public class CommonNew extends Common {
     if (!sync) {
       envFlagSet.add(MDB_NOSYNC);
     }
-    return envFlagSet.toArray(new EnvFlags[0]);
+    return EnvFlagSet.of(envFlagSet);
   }
 
   /**
@@ -82,12 +83,13 @@ public class CommonNew extends Common {
       final long mapSize,
       final boolean writeMap,
       final boolean sync) {
-    return Env.create(arena)
-        .setMapSize(mapSize)
-        .setMaxDbs(1)
-        .setMaxReaders(2)
-        .setFilePermissions(CommonOld.POSIX_MODE)
-        .setEnvFlags(envFlags(writeMap, sync))
+    return Env.builder()
+        .arena(arena)
+        .mapSize(mapSize)
+        .maxDbs(1)
+        .maxReaders(2)
+        .filePermissions(CommonOld.POSIX_MODE)
+        .flags(envFlags(writeMap, sync))
         .open(dir.toPath());
   }
 
@@ -100,10 +102,10 @@ public class CommonNew extends Common {
    * @return the database
    */
   static Dbi openDbi(final Env env, final String name, final boolean intKey) {
-    return env.createDbi()
-        .setDbName(name)
-        .withDefaultComparator()
-        .setDbiFlags(dbiFlags(intKey))
+    return env.dbiBuilder()
+        .name(name)
+        .defaultComparator()
+        .flags(dbiFlags(intKey))
         .open();
   }
 

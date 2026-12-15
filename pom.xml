@@ -37,7 +37,7 @@
     <leveldb-api.version>0.7</leveldb-api.version>
     <leveldbjni.version>1.8</leveldbjni.version>
     <license-maven-plugin.version>4.6</license-maven-plugin.version>
-    <lmdbjava.version>0.9.1</lmdbjava.version>
+    <lmdbjava.version>0.10.0-SNAPSHOT</lmdbjava.version>
     <lmdbjni.version>0.4.7</lmdbjni.version>
     <lwjgl.version>3.3.6</lwjgl.version>
     <lz4-java.version>1.8.0</lz4-java.version>
@@ -46,6 +46,7 @@
     <maven-dependency-plugin.version>3.9.0</maven-dependency-plugin.version>
     <maven-shade-plugin.version>3.6.1</maven-shade-plugin.version>
     <maven.compiler.release>25</maven.compiler.release>
+    <netty-buffer.version>4.2.22.Final</netty-buffer.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <rocksdbjni.version>10.4.2</rocksdbjni.version>
     <sortpom-maven-plugin.version>4.0.0</sortpom-maven-plugin.version>
@@ -63,6 +64,11 @@
       <groupId>com.h2database</groupId>
       <artifactId>h2-mvstore</artifactId>
       <version>${h2-mvstore.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.netty</groupId>
+      <artifactId>netty-buffer</artifactId>
+      <version>${netty-buffer.version}</version>
     </dependency>
     <dependency>
       <groupId>net.openhft</groupId>

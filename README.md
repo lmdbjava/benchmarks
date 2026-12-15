@@ -160,6 +160,16 @@ rm -rf target/benchmark-lmdb
 ./run-lmdb.sh benchmark
 ```
 
+#### Current API and Branch Comparisons
+
+The [`lmdbjava-current`](lmdbjava-current/README.md) module holds per-operation and iterator benchmarks that need the API of LmdbJava master, so the root build, which must compile against older releases, does not include it.
+Its `run-compare.sh` builds LmdbJava from any branch, tag or commit and compares them, for example `master` against a pull request's branch:
+
+```bash
+cd lmdbjava-current
+./run-compare.sh full master perf-prefix-address -- LmdbJavaPrefixStop
+```
+
 #### Running All Benchmark Suites
 
 Use the `run-all.sh` script to run all three benchmark suites sequentially (designed for overnight runs):

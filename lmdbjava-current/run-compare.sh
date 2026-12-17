@@ -26,7 +26,7 @@
 # Two rounds measure the refs in the order given, then reversed (base, branch, branch, base), so
 # drift over the run affects every ref alike and each ref gets forks in both positions.
 #
-# Each ref is exported from $LMDBJAVA_REPO, installed into the local Maven repository as
+# Each ref is exported from $LMDBJAVA_REPO, installed into a Maven repository under build/ as
 # org.lmdbjava:lmdbjava:bench-<commit>, and this module is built against it. Builds are reused
 # while the commit and this module's sources are unchanged. Results go to results/<date>-<mode>/, with summary.md comparing
 # every ref with the first.
@@ -35,7 +35,8 @@
 #   LMDBJAVA_REPO  repository to fetch refs from: a URL or a local clone
 #                  (default https://github.com/lmdbjava/lmdbjava.git). Give commits as full
 #                  40-character IDs: a remote cannot be fetched by an abbreviated one
-#   MAVEN_REPO     local Maven repository to install into and build from (default: Maven's own)
+#   MAVEN_REPO     local Maven repository to install into and build from (default: build/m2, so
+#                  nothing is written to your own repository)
 #   CORES          cores to pin the benchmark JVMs to with taskset, such as 8,10,12,14 (default:
 #                  unpinned). Choose separate physical cores: on many machines SMT siblings are
 #                  numbered adjacently
@@ -100,12 +101,8 @@ fi
 
 # The module's own sources and pom, so a changed benchmark is never measured from an old jar
 MODULE_HASH=$(cd "$HERE" && find pom.xml src -type f -print0 | sort -z | xargs -0 sha1sum | sha1sum | cut -c1-8)
-# The local repository Maven really uses (settings.xml can move it), passed to every build
-if [ -n "${MAVEN_REPO:-}" ]; then
-  M2=$MAVEN_REPO
-else
-  M2=$(cd "$HERE" && mvn -q -B help:evaluate -Dexpression=settings.localRepository -DforceStdout)
-fi
+# A repository of its own, passed to every build, so the bench-<commit> versions stay out of yours
+M2=${MAVEN_REPO:-$BUILD/m2}
 [ -d "$M2" ] || mkdir -p "$M2"
 
 # Builds one ref; prints "<label> <commit> <jar>" and leaves the jar under build/jars/

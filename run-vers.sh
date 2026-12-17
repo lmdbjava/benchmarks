@@ -102,6 +102,9 @@ esac
 FINAL_OUTPUT_DIR="target/benchmark-vers"
 mkdir -p "$FINAL_OUTPUT_DIR"
 
+# Branch builds use a repository of their own, so a snapshot of the real version never lands in yours
+BRANCH_M2="${MAVEN_REPO:-$PWD/work/m2}"
+
 # Create temporary directory for results (survives mvn clean)
 TEMP_OUTPUT_DIR=$(mktemp -d)
 echo "Using temporary directory: ${TEMP_OUTPUT_DIR}"
@@ -214,7 +217,7 @@ for BRANCH in "${BRANCH_VERSIONS[@]}"; do
   echo "  Branch version: ${BRANCH_VERSION}"
   echo "  Git revision: ${GIT_REVISION}"
 
-  if ! mvn clean install -DskipTests -Dfmt.skip -q; then
+  if ! mvn clean install -Dmaven.repo.local="${BRANCH_M2}" -DskipTests -Dfmt.skip -q; then
     cd - > /dev/null
     echo "  ✗ Branch build failed for ${BRANCH}"
     echo "  ERROR: Cannot build branch ${BRANCH}"
@@ -229,7 +232,7 @@ for BRANCH in "${BRANCH_VERSIONS[@]}"; do
 
   # Rebuild benchmark with branch version
   echo "  Building benchmarks with branch ${BRANCH}..."
-  if ! mvn clean package -DskipTests -q; then
+  if ! mvn clean package -Dmaven.repo.local="${BRANCH_M2}" -DskipTests -q; then
     echo "  ✗ Benchmark build failed for branch ${BRANCH}"
     echo "  ERROR: Cannot build benchmarks with branch ${BRANCH}"
     echo "  Cannot continue with remaining tests"

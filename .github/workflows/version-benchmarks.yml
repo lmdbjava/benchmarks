@@ -32,7 +32,8 @@ jobs:
       run: sudo apt-get update && sudo apt-get install -y gnuplot jq
 
     - name: Run version regression benchmarks (smoketest mode)
-      run: ./run-vers.sh smoketest
+      # The runner's repository is disposable and cached, so branch builds may use it
+      run: MAVEN_REPO="$HOME/.m2/repository" ./run-vers.sh smoketest
       timeout-minutes: 60
 
     - name: Generate version regression report

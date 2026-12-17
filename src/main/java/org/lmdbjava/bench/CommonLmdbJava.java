@@ -105,29 +105,47 @@ public class CommonLmdbJava<T> extends Common {
 
   /**
    * Opens the database the way each LmdbJava version recommends: the
-   * {@code Env.createDbi()} builder with its default comparator where it
-   * exists, otherwise {@link Env#openDbi(String, DbiFlags...)}.
+   * {@code Env.dbiBuilder()} builder with its default comparator where it
+   * exists, the {@code Env.createDbi()} builder of earlier 0.10 snapshots,
+   * otherwise {@link Env#openDbi(String, DbiFlags...)}.
    */
-  @SuppressWarnings("unchecked")
   static <T> Dbi<T> openDbi(final Env<T> env, final DbiFlags[] flags) {
-    final Method createDbi;
+    final Dbi<T> built = openWithBuilder(env, flags, "dbiBuilder", "name",
+                                         "defaultComparator", "flags");
+    if (built != null) {
+      return built;
+    }
+    final Dbi<T> created = openWithBuilder(env, flags, "createDbi",
+                                           "setDbName", "withDefaultComparator",
+                                           "setDbiFlags");
+    return created != null ? created : env.openDbi("db", flags);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static <T> Dbi<T> openWithBuilder(final Env<T> env,
+                                            final DbiFlags[] flags,
+                                            final String start,
+                                            final String name,
+                                            final String comparator,
+                                            final String setFlags) {
+    final Method builderMethod;
     try {
-      createDbi = Env.class.getMethod("createDbi");
+      builderMethod = Env.class.getMethod(start);
     } catch (final NoSuchMethodException e) {
-      return env.openDbi("db", flags);
+      return null;
     }
     try {
-      final Object builder = createDbi.invoke(env);
+      final Object builder = builderMethod.invoke(env);
       final Object named = builder.getClass()
-          .getMethod("setDbName", String.class).invoke(builder, "db");
+          .getMethod(name, String.class).invoke(builder, "db");
       final Object compared = named.getClass()
-          .getMethod("withDefaultComparator").invoke(named);
+          .getMethod(comparator).invoke(named);
       final Object flagged = compared.getClass()
-          .getMethod("setDbiFlags", DbiFlags[].class)
+          .getMethod(setFlags, DbiFlags[].class)
           .invoke(compared, (Object) flags);
       return (Dbi<T>) flagged.getClass().getMethod("open").invoke(flagged);
     } catch (final ReflectiveOperationException e) {
-      throw new IllegalStateException("Cannot open Dbi via createDbi()", e);
+      throw new IllegalStateException("Cannot open Dbi via " + start + "()", e);
     }
   }
 

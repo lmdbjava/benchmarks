@@ -113,10 +113,10 @@ public class LmdbJavaOpsEdge {
       db =
           store
               .env
-              .createDbi()
-              .setDbName("db")
-              .withCallbackComparator(flags -> store.kind.proxy().getComparator(flags))
-              .setDbiFlags(MDB_CREATE)
+              .dbiBuilder()
+              .name("db")
+              .callbackComparator(flags -> store.kind.proxy().getComparator(flags))
+              .flags(MDB_CREATE)
               .open();
       fill(store, db, NUM, LmdbJavaOps.VAL_SIZE);
       key = store.kind.allocate(Integer.BYTES);
@@ -323,10 +323,10 @@ public class LmdbJavaOpsEdge {
           reverse
               ? store
                   .env
-                  .createDbi()
-                  .setDbName("db")
-                  .withDefaultComparator()
-                  .setDbiFlags(MDB_CREATE, MDB_REVERSEKEY)
+                  .dbiBuilder()
+                  .name("db")
+                  .defaultComparator()
+                  .flags(MDB_CREATE, MDB_REVERSEKEY)
                   .open()
               : store.dbi(false, false);
       final ByteBuffer k = keyBuffer();

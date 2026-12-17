@@ -84,21 +84,21 @@ public class LmdbJavaOpsMore {
       kind = LmdbJavaOps.Kind.of(proxy);
       dir = Files.createTempDirectory("lmdbjava-ops-more");
       env =
-          Env.create(kind.proxy())
-              .setMapSize(1L << 30)
-              .setMaxDbs(1)
-              .setEnvFlags(MDB_NOSYNC)
+          Env.builder(kind.proxy())
+              .mapSize(1L << 30)
+              .maxDbs(1)
+              .flags(MDB_NOSYNC)
               .open(dir);
     }
 
     /** Opens "db" with the default (Java) or the native (mdb_cmp) comparator. */
     Dbi dbi(final boolean nativeComparator, final boolean dupsort) {
-      final DbiBuilder.Stage2 named = env.createDbi().setDbName("db");
+      final DbiBuilder.Stage2 named = env.dbiBuilder().name("db");
       final DbiBuilder.Stage3 withComparator =
-          nativeComparator ? named.withNativeComparator() : named.withDefaultComparator();
+          nativeComparator ? named.nativeComparator() : named.defaultComparator();
       return (dupsort
-              ? withComparator.setDbiFlags(MDB_CREATE, MDB_DUPSORT)
-              : withComparator.setDbiFlags(MDB_CREATE))
+              ? withComparator.flags(MDB_CREATE, MDB_DUPSORT)
+              : withComparator.flags(MDB_CREATE))
           .open();
     }
 

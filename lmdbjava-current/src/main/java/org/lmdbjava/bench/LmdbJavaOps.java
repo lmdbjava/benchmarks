@@ -191,12 +191,12 @@ public class LmdbJavaOps {
       kind = Kind.of(proxy);
       dir = Files.createTempDirectory("lmdbjava-ops");
       env =
-          Env.create(kind.proxy())
-              .setMapSize(NUM * 512L + (64L << 20))
-              .setMaxDbs(1)
-              .setEnvFlags(MDB_NOSYNC)
+          Env.builder(kind.proxy())
+              .mapSize(NUM * 512L + (64L << 20))
+              .maxDbs(1)
+              .flags(MDB_NOSYNC)
               .open(dir);
-      db = env.createDbi().setDbName("db").withDefaultComparator().setDbiFlags(MDB_CREATE).open();
+      db = env.dbiBuilder().name("db").defaultComparator().flags(MDB_CREATE).open();
       key = kind.allocate(Integer.BYTES);
       val = fullValue(kind.putInt(kind.allocate(VAL_SIZE), -1));
       final Object v = kind.allocate(VAL_SIZE);

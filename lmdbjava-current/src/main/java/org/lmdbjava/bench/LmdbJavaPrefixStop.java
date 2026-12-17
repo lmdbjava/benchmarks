@@ -107,12 +107,12 @@ public class LmdbJavaPrefixStop {
     public void setup() throws IOException {
       dir = Files.createTempDirectory("lmdbjava-prefix-stop");
       env =
-          Env.create(proxy())
-              .setMapSize(1L << 30)
-              .setMaxDbs(1)
-              .setEnvFlags(MDB_NOSYNC)
+          Env.builder(proxy())
+              .mapSize(1L << 30)
+              .maxDbs(1)
+              .flags(MDB_NOSYNC)
               .open(dir);
-      db = env.createDbi().setDbName("db").withDefaultComparator().setDbiFlags(MDB_CREATE).open();
+      db = env.dbiBuilder().name("db").defaultComparator().flags(MDB_CREATE).open();
       final int groups = NUM / perPrefix;
       final ByteBuffer key = ByteBuffer.allocate(prefixLen + Integer.BYTES).order(BIG_ENDIAN);
       final ByteBuffer val = ByteBuffer.allocate(VAL_SIZE);

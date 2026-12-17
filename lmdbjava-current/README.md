@@ -1,6 +1,6 @@
 # Benchmarks of the Current LmdbJava API
 
-Per-operation and iterator benchmarks that use the API of LmdbJava master, such as `Env.createDbi()`, `Dbi.forEach`, `Dbi.stream` and prefix ranges.
+Per-operation and iterator benchmarks that use the API of LmdbJava master, such as `Env.dbiBuilder()`, `Dbi.forEach`, `Dbi.stream` and prefix ranges.
 The root suite must compile against every release `run-vers.sh` tests, so these live in their own module, which the root build does not include.
 
 `run-compare.sh` builds LmdbJava from any branch, tag or commit and compares refs on these benchmarks.
@@ -44,7 +44,7 @@ CORES=8,10,12,14 ./run-compare.sh full master my-branch -- 'LmdbJavaOps\.(dbiGet
 Quick and full runs measure the refs in the order given, then in reverse (base, branch, branch, base), so drift during the run affects every ref alike.
 Running every benchmark in full takes many hours; name the classes or methods a change affects.
 
-Each ref is fetched from `LMDBJAVA_REPO` (default: the LmdbJava repository on GitHub; a local clone also works), installed into the local Maven repository as `org.lmdbjava:lmdbjava:bench-<commit>`, and this module is built against it.
+Each ref is fetched from `LMDBJAVA_REPO` (default: the LmdbJava repository on GitHub; a local clone also works), installed into a Maven repository under `build/m2` (or `MAVEN_REPO`) as `org.lmdbjava:lmdbjava:bench-<commit>`, and this module is built against it.
 Builds are kept under `build/` and reused while a ref's commit and this module's sources are unchanged.
 
 Results go to `results/<date>-<mode>/`: JSON and a log per ref and round, `manifest.json`, and `summary.md`, a table comparing every ref with the first.

@@ -157,10 +157,10 @@ public class LmdbJavaStopKey {
     public void setup() throws IOException {
       dir = Files.createTempDirectory("lmdbjava-stopkey");
       env =
-          Env.create(PROXY_OPTIMAL)
-              .setMapSize(num * (keyPad + Integer.BYTES + valSize + 64L) * 2L + (1L << 20))
-              .setMaxDbs(1)
-              .setMaxReaders(2)
+          Env.builder(PROXY_OPTIMAL)
+              .mapSize(num * (keyPad + Integer.BYTES + valSize + 64L) * 2L + (1L << 20))
+              .maxDbs(1)
+              .maxReaders(2)
               .open(dir.toFile(), MDB_WRITEMAP, MDB_NOSYNC);
       db = open();
       min = key(1);
@@ -177,16 +177,16 @@ public class LmdbJavaStopKey {
         case openDbi:
           return env.openDbi("db", MDB_CREATE);
         case nativeCmp:
-          return env.createDbi()
-              .setDbName("db")
-              .withNativeComparator()
-              .setDbiFlags(MDB_CREATE)
+          return env.dbiBuilder()
+              .name("db")
+              .nativeComparator()
+              .flags(MDB_CREATE)
               .open();
         case defaultCmp:
-          return env.createDbi()
-              .setDbName("db")
-              .withDefaultComparator()
-              .setDbiFlags(MDB_CREATE)
+          return env.dbiBuilder()
+              .name("db")
+              .defaultComparator()
+              .flags(MDB_CREATE)
               .open();
         default:
           throw new IllegalStateException("Unknown open " + open);
